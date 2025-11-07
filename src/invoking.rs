@@ -236,7 +236,7 @@ pub fn __run_simd_runtime_decide<S: __SimdRunner<A, R>, A, R>(args: A) -> R {
         return unsafe { S::run::<engines::neon::Neon>(args) };
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
     {
         // Note: there's currently no way to detect SIMD support in WebAssembly at runtime
         return unsafe { S::run::<engines::wasm32::Wasm>(args) };
@@ -273,7 +273,7 @@ pub fn __run_simd_compiletime_select<S: __SimdRunner<A, R>, A, R>(args: A) -> R 
         return unsafe { S::run::<engines::neon::Neon>(args) };
     }
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
     {
         return unsafe { S::run::<engines::wasm32::Wasm>(args) };
     }
