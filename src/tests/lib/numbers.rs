@@ -1,3 +1,5 @@
+use std::boxed::Box;
+
 use crate::{SimdBase, SimdBaseIo};
 
 #[derive(Clone, Copy, Debug)]

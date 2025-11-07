@@ -1,4 +1,6 @@
 use super::FloatExt;
+extern crate std;
+use std::{f32, f64};
 
 impl FloatExt for f32 {
     #[inline]

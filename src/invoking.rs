@@ -174,27 +174,65 @@ pub trait __SimdRunner<A, R> {
     unsafe fn run<S: Simd>(args: A) -> R;
 }
 
+#[allow(unused_macros)]
+macro_rules! x86_feature_detected_portable {
+    ($feature_lit:tt) => {
+        {
+            cfg_if::cfg_if! {
+                if #[cfg(feature = "std")] {
+                    extern crate std;
+                    std::arch::is_x86_feature_detected!($feature_lit)
+                } else if #[cfg(feature = "core_detect")] {
+                    core_detect::is_x86_feature_detected!($feature_lit)
+                } else if #[cfg(target_feature = $feature_lit)] {
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+    }
+}
+
+#[allow(unused_macros)]
+macro_rules! aarch64_feature_detected_portable {
+    ($feature_lit:tt) => {
+        {
+            cfg_if::cfg_if! {
+                if #[cfg(feature = "std")] {
+                    extern crate std;
+                    std::arch::is_aarch64_feature_detected!($feature_lit)
+                } else if #[cfg(target_feature = $feature_lit)] {
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+    }
+}
+
 #[inline(always)]
 pub fn __run_simd_runtime_decide<S: __SimdRunner<A, R>, A, R>(args: A) -> R {
     #![allow(unreachable_code)]
 
     #[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
     {
-        if is_x86_feature_detected!("avx2") && is_x86_feature_detected!("fma") {
+        if x86_feature_detected_portable!("avx2") && x86_feature_detected_portable!("fma") {
             return unsafe { S::run::<engines::avx2::Avx2>(args) };
         }
 
-        if is_x86_feature_detected!("sse4.1") {
+        if x86_feature_detected_portable!("sse4.1") {
             return unsafe { S::run::<engines::sse41::Sse41>(args) };
         }
 
-        if is_x86_feature_detected!("sse2") {
+        if x86_feature_detected_portable!("sse2") {
             return unsafe { S::run::<engines::sse2::Sse2>(args) };
         }
     }
 
     #[cfg(target_arch = "aarch64")]
-    if is_aarch64_feature_detected!("neon") {
+    if aarch64_feature_detected_portable!("neon") {
         return unsafe { S::run::<engines::neon::Neon>(args) };
     }
 

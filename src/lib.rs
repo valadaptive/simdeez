@@ -153,7 +153,9 @@
 //! of arcane subtleties with inlining and target_features that must be managed. See how the macros
 //! expand for more detail.
 #![allow(clippy::missing_safety_doc)] // TODO: Work on the safety of functions
-#![cfg_attr(all(feature = "no_std", not(test)), no_std)]
+
+#![no_std]
+
 #[macro_use]
 #[cfg(test)]
 extern crate std;

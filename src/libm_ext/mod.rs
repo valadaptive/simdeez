@@ -1,9 +1,12 @@
 #![allow(dead_code)]
-#[cfg(feature = "no_std")]
+#[cfg(all(feature = "libm", not(feature = "std")))]
 mod no_std;
 
-#[cfg(not(feature = "no_std"))]
+#[cfg(feature = "std")]
 mod with_std;
+
+#[cfg(all(not(feature = "std"), not(feature = "libm")))]
+core::compile_error!("You must enable either the std or libm feature");
 
 /// Math support for `f32`
 pub trait FloatExt: private::Sealed + Sized {

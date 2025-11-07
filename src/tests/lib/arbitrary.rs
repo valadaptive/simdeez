@@ -2,6 +2,7 @@
 //! seeded random ones. The IMPORTANT_[ty] constants contain the important edge cases to try out.
 
 use core::iter;
+use std::boxed::Box;
 
 use rand::{
     distributions::uniform::{SampleRange, SampleUniform},
